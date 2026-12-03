@@ -148,7 +148,16 @@ function Start-PocServer {
     $stderr = Join-Path $Directory "$Name-server.stderr.log"
     $logFile = Join-Path $Directory "$Name-server.xquic.log"
     $serverArguments = @("-c", "b", "-l", "d", "-o", $logFile) + $Arguments
-    $process = Start-Process -FilePath $serverExe -ArgumentList $serverArguments -WorkingDirectory $Directory -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    $procdump = $env:DBSTUDIO_PROCDUMP_EXE
+    if (-not [string]::IsNullOrWhiteSpace($procdump) -and (Test-Path $procdump)) {
+        # ProcDump launches and supervises the target so an early native exception
+        # is captured before the short-lived process disappears from the runner.
+        $captureArguments = @("-accepteula", "-ma", "-e", "-x", $dumpDirectory, $serverExe) + $serverArguments
+        $process = Start-Process -FilePath $procdump -ArgumentList $captureArguments -WorkingDirectory $Directory -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    }
+    else {
+        $process = Start-Process -FilePath $serverExe -ArgumentList $serverArguments -WorkingDirectory $Directory -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    }
     Start-Sleep -Milliseconds 1500
     $process.Refresh()
     if ($process.HasExited) {
@@ -167,7 +176,12 @@ function Stop-PocServer {
     if ($null -ne $Process) {
         $Process.Refresh()
         if (-not $Process.HasExited) {
-            Stop-Process -Id $Process.Id -Force -ErrorAction SilentlyContinue
+            if ($Process.ProcessName -match "procdump") {
+                & taskkill.exe /PID $Process.Id /T /F 2>$null | Out-Null
+            }
+            else {
+                Stop-Process -Id $Process.Id -Force -ErrorAction SilentlyContinue
+            }
             try { Wait-Process -Id $Process.Id -Timeout 5 -ErrorAction SilentlyContinue } catch {}
         }
     }
