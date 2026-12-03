@@ -71,11 +71,16 @@ jobs:
             $vcpkg = $command.Source
             $vcpkgRoot = Split-Path (Split-Path $vcpkg -Parent) -Parent
           }
-          & $vcpkg install libevent:x64-windows-static --disable-metrics
+          & $vcpkg install libevent:x64-windows --disable-metrics
           if ($LASTEXITCODE -ne 0) { throw "vcpkg libevent installation failed." }
-          $libeventDir = Join-Path $vcpkgRoot "installed/x64-windows-static"
+          $libeventDir = Join-Path $vcpkgRoot "installed/x64-windows"
           if (-not (Test-Path (Join-Path $libeventDir "include/event2/event.h"))) {
             throw "libevent headers were not found under $libeventDir."
+          }
+          $libeventBin = Join-Path $libeventDir "bin"
+          $eventDlls = @(Get-ChildItem -Path $libeventBin -Filter "*event*.dll" -File -ErrorAction SilentlyContinue)
+          if ($eventDlls.Count -eq 0) {
+            throw "The dynamic libevent triplet did not provide runtime DLLs under $libeventBin."
           }
           "DBSTUDIO_LIBEVENT_DIR=$libeventDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
@@ -84,10 +89,10 @@ jobs:
         run: |
           "XQUIC=$(git -C third_party/xquic rev-parse HEAD)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "BoringSSL=$(git -C third_party/boringssl rev-parse HEAD)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "libevent=$env:DBSTUDIO_LIBEVENT_DIR (static triplet)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "libevent=$env:DBSTUDIO_LIBEVENT_DIR (dynamic triplet; MSVC /MD)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Configure BoringSSL x64
-        run: cmake -S third_party/boringssl -B build/boringssl -G "Visual Studio 17 2022" -A x64 -DBUILD_SHARED_LIBS=OFF
+        run: cmake -S third_party/boringssl -B build/boringssl -G "Visual Studio 17 2022" -A x64 -DBUILD_SHARED_LIBS=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL
 
       - name: Build BoringSSL static libraries
         run: cmake --build build/boringssl --config Release --target ssl crypto --parallel 2
@@ -104,7 +109,7 @@ jobs:
           $cryptoLib = $cryptoLibraries[0].FullName
           "BoringSSL SSL library: $sslLib" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "BoringSSL crypto library: $cryptoLib" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          cmake -S third_party/xquic -B build/xquic -G "Visual Studio 17 2022" -A x64 -DSSL_TYPE=boringssl "-DSSL_INC_PATH=$ssl/include" "-DSSL_LIB_PATH=$sslLib;$cryptoLib" "-DLIBEVENT_DIR=$env:DBSTUDIO_LIBEVENT_DIR" -DCMAKE_C_STANDARD=11 -DCMAKE_C_STANDARD_REQUIRED=ON -DXQC_ENABLE_TESTING=ON -DXQC_ENABLE_WEBTRANSPORT=OFF
+          cmake -S third_party/xquic -B build/xquic -G "Visual Studio 17 2022" -A x64 -DSSL_TYPE=boringssl "-DSSL_INC_PATH=$ssl/include" "-DSSL_LIB_PATH=$sslLib;$cryptoLib" "-DLIBEVENT_DIR=$env:DBSTUDIO_LIBEVENT_DIR" -DCMAKE_C_STANDARD=11 -DCMAKE_C_STANDARD_REQUIRED=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL -DXQC_ENABLE_TESTING=ON -DXQC_ENABLE_WEBTRANSPORT=OFF
 
       - name: Build XQUIC static library and native client/server test apps
         run: cmake --build build/xquic --config Release --target xquic-static test_server test_client --parallel 2
