@@ -212,7 +212,7 @@ function Invoke-PocClient {
 function Assert-OutputContains {
     param([string]$Output, [string]$Expected, [string]$Message)
     if ($Output.IndexOf($Expected, [System.StringComparison]::Ordinal) -lt 0) {
-        throw "$Message. Expected marker: $Expected"
+        throw "$Message. Expected marker: $Expected. Captured output: $Output"
     }
 }
 
