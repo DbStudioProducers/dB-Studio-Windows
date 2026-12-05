@@ -45,6 +45,7 @@ diff --git a/tests/test_client.c b/tests/test_client.c
  #include <openssl/ssl.h>
 +#include <openssl/pem.h>
 +#include <openssl/x509.h>
++#include <openssl/sha.h>
  #include <xquic/xquic.h>
  #include <xquic/xquic_typedef.h>
  #include <xquic/xqc_errno.h>
@@ -55,54 +56,63 @@ diff --git a/tests/test_client.c b/tests/test_client.c
  {
 -    /* self-signed cert used in test cases, return >= 0 means success */
 -    return 0;
-+    FILE *fp = NULL;
-+    X509 *expected = NULL;
++    BIO *bio = NULL;
++    char *pem_name = NULL;
++    char *pem_header = NULL;
 +    unsigned char *expected_der = NULL;
-+    unsigned char *cursor = NULL;
-+    int expected_len = 0;
-+    int encoded_len = 0;
++    long expected_len = 0;
++    unsigned char expected_digest[SHA256_DIGEST_LENGTH] = {0};
++    unsigned char peer_digest[SHA256_DIGEST_LENGTH] = {0};
 +    int matches = 0;
++    int peer_hash_ok = 0;
++    int expected_hash_ok = 0;
++    int i;
 +
 +    (void) conn_user_data;
-+    if (certs == NULL || cert_len == NULL || certs_len == 0 || certs[0] == NULL) {
-+        printf("[xquic-poc]|certificate_pin_missing|\n");
++    if (certs == NULL || cert_len == NULL || certs_len == 0
++        || certs[0] == NULL || cert_len[0] == 0) {
++        printf("[xquic-poc]|certificate_pin_missing|\\n");
 +        return XQC_ERROR;
 +    }
 +
-+    fp = fopen("expected_server.crt", "rb");
-+    if (fp == NULL) {
-+        printf("[xquic-poc]|expected_certificate_missing|\n");
++    bio = BIO_new_file("expected_server.crt", "rb");
++    if (bio == NULL || PEM_read_bio(bio, &pem_name, &pem_header,
++                                    &expected_der, &expected_len) != 1) {
++        printf("[xquic-poc]|expected_certificate_invalid|\\n");
++        BIO_free(bio);
++        OPENSSL_free(pem_name);
++        OPENSSL_free(pem_header);
++        OPENSSL_free(expected_der);
 +        return XQC_ERROR;
 +    }
-+    expected = PEM_read_X509(fp, NULL, NULL, NULL);
-+    fclose(fp);
-+    if (expected == NULL) {
-+        printf("[xquic-poc]|expected_certificate_invalid|\n");
-+        return XQC_ERROR;
-+    }
++    BIO_free(bio);
++    OPENSSL_free(pem_name);
++    OPENSSL_free(pem_header);
 +
-+    expected_len = i2d_X509(expected, NULL);
 +    if (expected_len > 0) {
-+        expected_der = (unsigned char *) malloc((size_t) expected_len);
-+    }
-+    if (expected_der != NULL) {
-+        cursor = expected_der;
-+        encoded_len = i2d_X509(expected, &cursor);
-+        matches = encoded_len == expected_len
-+            && cert_len[0] == (size_t) expected_len
-+            && memcmp(certs[0], expected_der, (size_t) expected_len) == 0;
++        expected_hash_ok = SHA256(expected_der, (size_t)expected_len,
++                                  expected_digest) != NULL;
++        peer_hash_ok = SHA256(certs[0], cert_len[0], peer_digest) != NULL;
++        matches = expected_hash_ok && peer_hash_ok
++            && cert_len[0] == (size_t)expected_len
++            && memcmp(peer_digest, expected_digest, SHA256_DIGEST_LENGTH) == 0;
 +    }
 +
-+    free(expected_der);
-+    X509_free(expected);
++    printf("[xquic-poc]|certificate_pin_debug|peer_len:%zu|expected_len:%ld|peer_sha256:",
++           cert_len[0], expected_len);
++    for (i = 0; i < SHA256_DIGEST_LENGTH; ++i) printf("%02x", peer_digest[i]);
++    printf("|expected_sha256:");
++    for (i = 0; i < SHA256_DIGEST_LENGTH; ++i) printf("%02x", expected_digest[i]);
++    printf("|\\n");
++
++    OPENSSL_free(expected_der);
 +    if (matches) {
-+        printf("[xquic-poc]|certificate_pin_match|\n");
++        printf("[xquic-poc]|certificate_pin_match|\\n");
 +        return XQC_OK;
 +    }
 +
-+    printf("[xquic-poc]|certificate_pin_mismatch|\n");
++    printf("[xquic-poc]|certificate_pin_mismatch|\\n");
 +    return XQC_ERROR;
- }
 @@ -6363,5 +6408,5 @@
          } else {
              cid = xqc_connect(ctx.engine, &conn_settings, user_conn->token, user_conn->token_len,
