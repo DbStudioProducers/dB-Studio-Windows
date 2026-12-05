@@ -49,7 +49,7 @@ diff --git a/tests/test_client.c b/tests/test_client.c
  #include <xquic/xquic.h>
  #include <xquic/xquic_typedef.h>
  #include <xquic/xqc_errno.h>
-@@ -4911,7 +4913,52 @@
+@@ -4911,8 +4913,63 @@
  int 
  xqc_client_cert_verify(const unsigned char *certs[], 
      const size_t cert_len[], size_t certs_len, void *conn_user_data)
@@ -113,6 +113,7 @@ diff --git a/tests/test_client.c b/tests/test_client.c
 +
 +    printf("[xquic-poc]|certificate_pin_mismatch|\\n");
 +    return XQC_ERROR;
+ }
 @@ -6363,5 +6408,5 @@
          } else {
              cid = xqc_connect(ctx.engine, &conn_settings, user_conn->token, user_conn->token_len,
