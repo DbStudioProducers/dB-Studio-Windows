@@ -39,7 +39,7 @@ diff --git a/tests/test_server.c b/tests/test_server.c
 diff --git a/tests/test_client.c b/tests/test_client.c
 --- a/tests/test_client.c
 +++ b/tests/test_client.c
-@@ -13,6 +13,8 @@
+@@ -13,6 +13,9 @@
  #include <time.h>
  #include <inttypes.h>
  #include <openssl/ssl.h>
