@@ -147,4 +147,4 @@ jobs:
           name: xquic-windows-loopback-evidence
           path: build/xquic/loopback-evidence
           if-no-files-found: warn
-          retention-days: 1
+          retention-days: 7
