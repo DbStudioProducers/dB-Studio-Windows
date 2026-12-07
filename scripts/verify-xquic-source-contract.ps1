@@ -49,7 +49,7 @@ Require-Pattern $testClient 'g_no_crypt\s*=\s*0;' "XQUIC loopback client must de
 Require-Pattern $testClient 'conn_settings\.proto_version\s*=\s*XQC_VERSION_V1;' "XQUIC loopback client must select QUIC v1."
 Require-Pattern $testClient 'xqc_connect\(ctx\.engine,\s*&conn_settings,\s*user_conn->token,\s*user_conn->token_len,\s*g_host,\s*0,\s*&conn_ssl_config' "XQUIC loopback client must pass no_crypto_flag=0 and the pinned hostname."
 Require-Pattern $testClient 'certificate_pin_mismatch' "XQUIC loopback client certificate pin rejection patch is missing."
-Require-Pattern $testClient 'memcmp\(certs\[0\],\s*expected_der' "XQUIC loopback client does not compare the peer leaf certificate pin."
+Require-Pattern $testClient 'SHA256\(certs\[0\],\s*cert_len\[0\],\s*peer_digest\).*?SHA256\(expected_der,\s*\(size_t\)expected_len,\s*expected_digest\).*?memcmp\(peer_digest,\s*expected_digest,\s*SHA256_DIGEST_LENGTH\)' "XQUIC loopback client must hash and compare the peer leaf certificate against the expected DER certificate pin."
 Require-Pattern $testClient 'use_1rtt\s*=\s*1;' "XQUIC loopback client must support forcing 1-RTT without 0-RTT tickets."
 Require-Pattern $testClient 'if\s*\(session_len\s*<\s*0\s*\|\|\s*tp_len\s*<\s*0\s*\|\|\s*use_1rtt\s*\).*?conn_ssl_config\.session_ticket_data\s*=\s*NULL;.*?conn_ssl_config\.transport_parameter_data\s*=\s*NULL;' "XQUIC loopback client must not offer session tickets or early data."
 Require-Pattern $testClient 'XQC_TLS_CERT_FLAG_NEED_VERIFY' "XQUIC loopback client certificate verification is not enabled."
