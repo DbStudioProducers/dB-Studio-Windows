@@ -148,16 +148,11 @@ function Start-PocServer {
     $stderr = Join-Path $Directory "$Name-server.stderr.log"
     $logFile = Join-Path $Directory "$Name-server.xquic.log"
     $serverArguments = @("-c", "b", "-l", "d", "-o", $logFile) + $Arguments
-    $procdump = $env:DBSTUDIO_PROCDUMP_EXE
-    if (-not [string]::IsNullOrWhiteSpace($procdump) -and (Test-Path $procdump)) {
-        # ProcDump launches and supervises the target so an early native exception
-        # is captured before the short-lived process disappears from the runner.
-        $captureArguments = @("-accepteula", "-ma", "-e", "-x", $dumpDirectory, $serverExe) + $serverArguments
-        $process = Start-Process -FilePath $procdump -ArgumentList $captureArguments -WorkingDirectory $Directory -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-    }
-    else {
-        $process = Start-Process -FilePath $serverExe -ArgumentList $serverArguments -WorkingDirectory $Directory -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-    }
+    # Launch the target directly so stdout/stderr and the real NTSTATUS exit
+    # code belong to test_server.exe, not to a ProcDump supervisor process.
+    # Windows Error Reporting LocalDumps is configured above and captures the
+    # full dump without inserting a debugger into the process startup path.
+    $process = Start-Process -FilePath $serverExe -ArgumentList $serverArguments -WorkingDirectory $Directory -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     Start-Sleep -Milliseconds 1500
     $process.Refresh()
     if ($process.HasExited) {
