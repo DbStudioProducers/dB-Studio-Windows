@@ -59,18 +59,6 @@ jobs:
         shell: pwsh
         run: ./scripts/verify-xquic-source-contract.ps1 -XquicRoot third_party/xquic
 
-      - name: Install Sysinternals ProcDump for native crash capture
-        shell: pwsh
-        run: |
-          $tools = Join-Path $env:RUNNER_TEMP "dbstudio-tools"
-          New-Item -ItemType Directory -Path $tools -Force | Out-Null
-          $archive = Join-Path $tools "procdump.zip"
-          Invoke-WebRequest -Uri "https://download.sysinternals.com/files/Procdump.zip" -OutFile $archive
-          Expand-Archive -Path $archive -DestinationPath $tools -Force
-          $procdump = Join-Path $tools "procdump64.exe"
-          if (-not (Test-Path $procdump)) { throw "ProcDump executable was not extracted." }
-          "DBSTUDIO_PROCDUMP_EXE=$procdump" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-
       - name: Install libevent for XQUIC native transport test apps
         shell: pwsh
         run: |
