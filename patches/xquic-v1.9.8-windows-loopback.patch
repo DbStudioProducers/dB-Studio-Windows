@@ -125,7 +125,7 @@ diff --git a/tests/test_server.c b/tests/test_server.c
 --- a/tests/test_server.c
 +++ b/tests/test_server.c
 @@ -2727,5 +2727,6 @@ int main(int argc, char *argv[]) {
-     /* line-buffer stdout so runtime markers are flushed promptly for case_test.sh to grep */
+     /* Disable stdout buffering so CI captures native startup diagnostics immediately. */
 -    setvbuf(stdout, NULL, _IOLBF, 0);
 +    setvbuf(stdout, NULL, _IONBF, 0);
 +    fprintf(stderr, "[xquic-stage] main-enter\n");
