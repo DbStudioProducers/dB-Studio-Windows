@@ -30,9 +30,37 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Assemble debug APK
+      - name: Assemble debug APK (retry transient repository throttling)
         working-directory: mobile/android
-        run: gradle --no-daemon :app:assembleDebug
+        shell: bash
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            echo "Android Gradle build attempt ${attempt}/3"
+            attempt_log="${RUNNER_TEMP}/android-gradle-attempt-${attempt}.log"
+            set +e
+            gradle --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee "${attempt_log}"
+            status=${PIPESTATUS[0]}
+            set -e
+
+            if [ "${status}" -eq 0 ]; then
+              echo "Android debug APK build succeeded."
+              exit 0
+            fi
+
+            if ! grep -Eiq 'status code (429|5[0-9][0-9])|HTTP[^0-9]*(429|5[0-9][0-9])|Too Many Requests|502 Bad Gateway|503 Service Unavailable|504 Gateway Timeout|temporarily unavailable' "${attempt_log}"; then
+              echo "Build failed for a non-transient reason; not retrying."
+              exit "${status}"
+            fi
+
+            if [ "${attempt}" -lt 3 ]; then
+              delay=$((attempt * 20))
+              echo "Repository throttling/server error detected; retrying in ${delay}s."
+              sleep "${delay}"
+            fi
+          done
+          echo "Android build exhausted retries after transient repository errors."
+          exit 1
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
