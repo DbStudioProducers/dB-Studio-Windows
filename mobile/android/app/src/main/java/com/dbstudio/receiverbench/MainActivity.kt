@@ -32,7 +32,8 @@ class MainActivity : Activity() {
     private lateinit var bankButtons: List<Button>
     private lateinit var bankStatus: TextView
     private var track: AudioTrack? = null
-    private val running = AtomicBoolean(false)
+    @Volatile private var toneStop: AtomicBoolean? = null
+    @Volatile private var toneThread: Thread? = null
     @Volatile private var frequency = 440
     @Volatile private var amplitude = 0.03
 
@@ -138,7 +139,7 @@ class MainActivity : Activity() {
         })
         playButton = Button(this).apply {
             text = "Iniciar teste local estéreo"
-            setOnClickListener { if (running.get()) stopTone() else startTone() }
+            setOnClickListener { if (toneStop?.get() == false) stopTone() else startTone() }
         }
         content.addView(playButton)
         playback = label("Teste local: parado", 13, muted, true)
@@ -194,7 +195,10 @@ class MainActivity : Activity() {
     }
 
     private fun startTone() {
-        if (running.get()) return
+        if (toneThread?.isAlive == true) {
+            playback.text = if (toneStop?.get() == true) "Teste local: encerrando…" else "Teste local: reproduzindo"
+            return
+        }
         val rate = 48000
         val min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
         if (min <= 0) { playback.text = "Saída indisponível: " + min; return }
@@ -208,40 +212,52 @@ class MainActivity : Activity() {
         if (local.state != AudioTrack.STATE_INITIALIZED) {
             local.release(); playback.text = "Falha ao inicializar saída"; return
         }
-        track = local; running.set(true)
+        val stop = AtomicBoolean(false)
+        track = local
+        toneStop = stop
         playButton.text = "Parar teste local"
         playback.text = "Teste local: reproduzindo"
         val worker = Thread {
             val pcm = ShortArray(frames * 2)
             var phase = 0.0
-            while (running.get()) {
-                val increment = 2.0 * PI * frequency / rate
-                val peak = (amplitude * 32767).toInt()
-                for (i in 0 until frames) {
-                    val value = (sin(phase) * peak).toInt().toShort()
-                    pcm[i * 2] = value; pcm[i * 2 + 1] = value
-                    phase += increment
-                    if (phase >= 2.0 * PI) phase -= 2.0 * PI
+            try {
+                while (!stop.get()) {
+                    val increment = 2.0 * PI * frequency / rate
+                    val peak = (amplitude * 32767).toInt()
+                    for (i in 0 until frames) {
+                        val value = (sin(phase) * peak).toInt().toShort()
+                        pcm[i * 2] = value; pcm[i * 2 + 1] = value
+                        phase += increment
+                        if (phase >= 2.0 * PI) phase -= 2.0 * PI
+                    }
+                    if (local.write(pcm, 0, pcm.size, AudioTrack.WRITE_BLOCKING) < 0) break
                 }
-                if (local.write(pcm, 0, pcm.size, AudioTrack.WRITE_BLOCKING) < 0) break
-            }
-            runOnUiThread {
-                if (track === local) {
-                    try { local.stop() } catch (_: IllegalStateException) {}
-                    local.release(); track = null; running.set(false)
-                    playButton.text = "Iniciar teste local estéreo"
-                    playback.text = "Teste local: parado"
+            } finally {
+                try { local.stop() } catch (_: IllegalStateException) {}
+                local.release()
+                runOnUiThread {
+                    if (track === local) track = null
+                    if (toneStop === stop) {
+                        toneStop = null
+                        toneThread = null
+                        playButton.text = "Iniciar teste local estéreo"
+                        playback.text = "Teste local: parado"
+                    }
                 }
             }
         }
-        worker.name = "dBStudioLocalTone"; worker.start(); local.play()
+        worker.name = "dBStudioLocalTone"
+        toneThread = worker
+        local.play()
+        worker.start()
     }
 
     private fun stopTone() {
-        running.set(false)
+        val stop = toneStop ?: return
+        stop.set(true)
         try { track?.stop() } catch (_: IllegalStateException) {}
-        playButton.text = "Iniciar teste local estéreo"
-        playback.text = "Teste local: parado"
+        playButton.text = "Encerrando teste local…"
+        playback.text = "Teste local: encerrando…"
     }
 
     private fun refreshRoute() {
