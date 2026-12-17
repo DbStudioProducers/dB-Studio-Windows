@@ -124,7 +124,7 @@ diff --git a/tests/test_client.c b/tests/test_client.c
 diff --git a/tests/test_server.c b/tests/test_server.c
 --- a/tests/test_server.c
 +++ b/tests/test_server.c
-@@ -2727,5 +2727,6 @@ int main(int argc, char *argv[]) {
+@@ -2727,5 +2727,7 @@ int main(int argc, char *argv[]) {
      /* Disable stdout buffering so CI captures native startup diagnostics immediately. */
 -    setvbuf(stdout, NULL, _IOLBF, 0);
 +    setvbuf(stdout, NULL, _IONBF, 0);
@@ -132,7 +132,7 @@ diff --git a/tests/test_server.c b/tests/test_server.c
  
      signal(SIGINT, stop);
      signal(SIGTERM, stop);
-@@ -2977,12 +2978,15 @@ int main(int argc, char *argv[]) {
+@@ -2977,12 +2979,15 @@ int main(int argc, char *argv[]) {
      }
  
 +    fprintf(stderr, "[xquic-stage] arguments-parsed\n");
@@ -158,7 +158,7 @@ diff --git a/tests/test_server.c b/tests/test_server.c
      if (ctx.engine == NULL) {
          printf("error create engine\n");
          return -1;
-@@ -3387,6 +3396,8 @@ int main(int argc, char *argv[]) {
+@@ -3387,6 +3397,8 @@ int main(int argc, char *argv[]) {
  
      /* init http3 context */
 +    fprintf(stderr, "[xquic-stage] before-h3-init\n");
@@ -167,7 +167,7 @@ diff --git a/tests/test_server.c b/tests/test_server.c
      if (ret != XQC_OK) {
          printf("init h3 context error, ret: %d\n", ret);
          return ret;
-@@ -3433,13 +3444,16 @@ int main(int argc, char *argv[]) {
+@@ -3433,13 +3445,16 @@ int main(int argc, char *argv[]) {
      ctx.quic_lb_ctx.cid_len = XQC_MAX_CID_LEN;
  
 +    fprintf(stderr, "[xquic-stage] before-socket-create\n");
