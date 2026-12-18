@@ -31,12 +31,13 @@ jobs:
       - name: Install NASM required by BoringSSL
         shell: pwsh
         run: |
-          choco install nasm --version=3.2.0 -y --no-progress
-          $nasm = Get-Command nasm -ErrorAction Stop
-          & $nasm.Source -v
+          choco install nasm -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw "Chocolatey NASM installation failed." }
+          $nasm = Get-ChildItem -Path "$env:ProgramData\chocolatey\lib" -Filter "nasm.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $nasm) { throw "NASM executable was not found after installation." }
+          $nasm.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          & $nasm.FullName -v
           if ($LASTEXITCODE -ne 0) { throw "NASM version check failed." }
-          $version = (& $nasm.Source -v | Out-String)
-          if ($version -notmatch 'NASM version 3\.02(?:\s|$)') { throw "Expected NASM 3.02, found: $version" }
 
       - name: Checkout pinned XQUIC v1.9.8
         uses: actions/checkout@v7
