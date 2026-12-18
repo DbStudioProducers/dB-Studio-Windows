@@ -25,12 +25,18 @@ jobs:
       - name: Set up Go required by BoringSSL
         uses: actions/setup-go@v6
         with:
-          go-version: '1.24.x'
+          go-version: '1.27.5'
           cache: false
 
       - name: Install NASM required by BoringSSL
         shell: pwsh
-        run: choco install nasm -y --no-progress
+        run: |
+          choco install nasm --version=3.2.0 -y --no-progress
+          $nasm = Get-Command nasm -ErrorAction Stop
+          & $nasm.Source -v
+          if ($LASTEXITCODE -ne 0) { throw "NASM version check failed." }
+          $version = (& $nasm.Source -v | Out-String)
+          if ($version -notmatch 'NASM version 3\.02(?:\s|$)') { throw "Expected NASM 3.02, found: $version" }
 
       - name: Checkout pinned XQUIC v1.9.8
         uses: actions/checkout@v7
