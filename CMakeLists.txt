@@ -5,8 +5,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# JUCE 8.0.6 is the supported build baseline for Windows 10/11 and macOS.
-set(DBSTUDIO_JUCE_VERSION "8.0.6" CACHE STRING "JUCE version used for this build")
+# JUCE 8 security patch baseline; keep the major/minor API line stable.
+set(DBSTUDIO_JUCE_VERSION "8.0.18-security" CACHE STRING "JUCE version used for this build")
 option(DBSTUDIO_ENABLE_ASIO "Enable ASIO host support (requires licensed Steinberg ASIO SDK headers)" OFF)
 set(DBSTUDIO_ASIO_SDK_COMMON_DIR "" CACHE PATH "Path to the Steinberg ASIO SDK common directory (must contain iasiodrv.h)")
 
