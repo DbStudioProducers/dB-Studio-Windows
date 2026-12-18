@@ -21,7 +21,7 @@ class NativeArchitectureChecks(unittest.TestCase):
         self.assertNotIn('"feature/**"', workflow)
 
     def test_juce_8_is_the_primary_pinned_build(self):
-        self.assertIn('set(DBSTUDIO_JUCE_VERSION "8.0.6" CACHE STRING', self.cmake)
+        self.assertIn('set(DBSTUDIO_JUCE_VERSION "8.0.18-security" CACHE STRING', self.cmake)
         self.assertIn('GIT_TAG ${DBSTUDIO_JUCE_VERSION}', self.cmake)
 
     def test_windows_81_compatibility_is_removed_from_product(self):
@@ -32,7 +32,7 @@ class NativeArchitectureChecks(unittest.TestCase):
         self.assertNotIn('_WIN32_WINNT=0x0603', self.cmake)
         self.assertNotIn('build-win81', workflow)
         self.assertNotIn('Legacy-Windows-8.1', workflow)
-        self.assertIn('set(DBSTUDIO_JUCE_VERSION "8.0.6" CACHE STRING', self.cmake)
+        self.assertIn('set(DBSTUDIO_JUCE_VERSION "8.0.18-security" CACHE STRING', self.cmake)
         self.assertIn('Windows 10/11', roadmap)
         self.assertIn('runs-on: windows-2022', workflow)
 
