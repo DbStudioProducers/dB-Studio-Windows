@@ -1,6 +1,6 @@
 # dB Studio — plano mestre de implementação
 
-Baseline atual: JUCE 8.0.6 e Windows 10/11 x64 como plataforma Desktop suportada. Windows 8.1 foi removido do escopo, do CMake e da matriz de CI. macOS permanece alvo planejado, sujeito à validação própria. Este plano organiza o escopo acordado; não declara como concluídos os módulos ausentes. Requisitos de segurança detalhados em [SECURITY_AND_TRANSPORT.md](SECURITY_AND_TRANSPORT.md). Avaliação documental das bibliotecas QUIC em [QUIC_LIBRARY_EVALUATION.md](QUIC_LIBRARY_EVALUATION.md). Descoberta IP e implantação Wi-Fi em [WIFI_IP_DISCOVERY_V1.md](WIFI_IP_DISCOVERY_V1.md).
+Baseline atual: JUCE 8.0.18-security e Windows 10/11 x64 como plataforma Desktop suportada. Windows 8.1 foi removido do escopo, do CMake e da matriz de CI. macOS permanece alvo planejado, sujeito à validação própria. Este plano organiza o escopo acordado; não declara como concluídos os módulos ausentes. Requisitos de segurança detalhados em [SECURITY_AND_TRANSPORT.md](SECURITY_AND_TRANSPORT.md). Avaliação documental das bibliotecas QUIC em [QUIC_LIBRARY_EVALUATION.md](QUIC_LIBRARY_EVALUATION.md). Descoberta IP e implantação Wi-Fi em [WIFI_IP_DISCOVERY_V1.md](WIFI_IP_DISCOVERY_V1.md).
 
 ## Produto e limites
 - Servidor desktop Windows/macOS como autoridade de áudio, sessões, usuários e atribuições.
@@ -13,14 +13,14 @@ Baseline atual: JUCE 8.0.6 e Windows 10/11 x64 como plataforma Desktop suportada
 - Talkback exclusivo do Master, PTT momentâneo, destinos selecionados e fechamento em release/desconexão/timeout.
 - Cenas .dBs locais, sem sincronização automática; histórico de conexão separado.
 - Multitrack desktop de até 32 entradas isoladas; WAV prioritário. FLAC/MP3 após integração e revisão de licenças.
-- JUCE 8.0.6 fixo. Sem merge em main, release ou publicação sem autorização explícita.
+- JUCE 8.0.18-security fixo. Sem merge em main, release ou publicação sem autorização explícita.
 
 ## Fase 0 — Integridade e CI
 1. Confirmar branch, PR, head SHA e ausência de merge.
 2. Diagnosticar inicialização dos runners e expor falhas em logs/anotações.
 3. Validar arquitetura, sintaxe Python, testes Python e laboratório UDP.
 4. Compilar executáveis C++ de teste e executar CTest.
-5. Somente depois compilar o desktop Windows com JUCE 8.0.6 e publicar artefato.
+5. Somente depois compilar o desktop Windows com JUCE 8.0.18-security e publicar artefato.
 6. Construir separadamente a variante Windows 8.1 com JUCE 7.0.12, sem alterar a versão principal; não distribuir até validar CI, execução em Windows 8.1 e licença.
 7. Evitar duplicidade de execuções: branches de feature validam pelo evento pull_request; push valida main.
 8. Guardar logs, artefatos, hashes e retenção para auditoria.
@@ -107,7 +107,7 @@ Aceite: alinhamento, decoder independente, stress com streaming e recuperação.
 Aceite: nenhum bloqueador crítico/alto aberto, transporte criptografado, testes de carga e teste físico aprovados.
 
 ## Fase 9 — Distribuição
-1. Publicar o alvo principal Windows 10/11 x64 / JUCE 8.0.6 somente após validação funcional, segurança e teste de campo.
+1. Publicar o alvo principal Windows 10/11 x64 / JUCE 8.0.18-security somente após validação funcional, segurança e teste de campo.
 2. Instalador Windows assinado quando houver certificado; requisitos/drivers documentados.
 3. macOS com assinatura/notarização.
 4. Android/iOS conforme contas e regras das lojas.
