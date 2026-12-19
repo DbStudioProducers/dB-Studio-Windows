@@ -21,7 +21,7 @@ Baseline atual: JUCE 8.0.18-security e Windows 10/11 x64 como plataforma Desktop
 3. Validar arquitetura, sintaxe Python, testes Python e laboratório UDP.
 4. Compilar executáveis C++ de teste e executar CTest.
 5. Somente depois compilar o desktop Windows com JUCE 8.0.18-security e publicar artefato.
-6. Construir separadamente a variante Windows 8.1 com JUCE 7.0.12, sem alterar a versão principal; não distribuir até validar CI, execução em Windows 8.1 e licença.
+6. Windows 8.1 está fora do escopo; validar somente Windows 10/11 x64 com JUCE 8.0.18-security.
 7. Evitar duplicidade de execuções: branches de feature validam pelo evento pull_request; push valida main.
 8. Guardar logs, artefatos, hashes e retenção para auditoria.
 Aceite: execução completa, todos os testes aprovados e artefatos verificáveis. Falha antes do runner iniciar não conta como teste de código.
