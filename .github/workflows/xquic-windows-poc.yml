@@ -33,10 +33,25 @@ jobs:
         run: |
           choco install nasm -y --no-progress
           if ($LASTEXITCODE -ne 0) { throw "Chocolatey NASM installation failed." }
-          $nasm = Get-ChildItem -Path "$env:ProgramData\chocolatey\lib" -Filter "nasm.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $nasm) { throw "NASM executable was not found after installation." }
-          $nasm.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-          & $nasm.FullName -v
+          # Chocolatey installs NASM under Program Files; package metadata does not
+          # guarantee that the executable is copied into the Chocolatey package folder.
+          $nasmCommand = Get-Command nasm.exe -ErrorAction SilentlyContinue
+          $nasmPath = if ($nasmCommand) { $nasmCommand.Source } else { $null }
+          if (-not $nasmPath) {
+            $knownPaths = @(
+              "$env:ProgramFiles\NASM\nasm.exe",
+              "${env:ProgramFiles(x86)}\NASM\nasm.exe",
+              "$env:ChocolateyInstall\bin\nasm.exe"
+            )
+            $nasmPath = $knownPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $nasmPath) {
+            $nasm = Get-ChildItem -Path "$env:ProgramData\chocolatey\lib" -Filter "nasm.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($nasm) { $nasmPath = $nasm.FullName }
+          }
+          if (-not $nasmPath) { throw "NASM was installed but nasm.exe could not be located." }
+          Split-Path $nasmPath -Parent | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          & $nasmPath -v
           if ($LASTEXITCODE -ne 0) { throw "NASM version check failed." }
 
       - name: Checkout pinned XQUIC v1.9.8
