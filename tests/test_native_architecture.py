@@ -24,6 +24,15 @@ class NativeArchitectureChecks(unittest.TestCase):
         self.assertIn('set(DBSTUDIO_JUCE_VERSION "8.0.18-security" CACHE STRING', self.cmake)
         self.assertIn('GIT_TAG ${DBSTUDIO_JUCE_VERSION}', self.cmake)
 
+    def test_juce_cmake_enables_c_language_required_by_juce(self):
+        self.assertRegex(self.cmake, r'project\\(dBStudio VERSION [^)]* LANGUAGES C CXX\\)')
+
+    def test_xquic_windows_workflow_resolves_installed_nasm(self):
+        workflow = (ROOT / '.github' / 'workflows' / 'xquic-windows-poc.yml').read_text(encoding='utf-8')
+        self.assertIn('Get-Command nasm.exe', workflow)
+        self.assertIn('\\\\NASM\\\\nasm.exe', workflow)
+        self.assertIn('NASM was installed but nasm.exe could not be located', workflow)
+
     def test_windows_81_compatibility_is_removed_from_product(self):
         workflow = (ROOT / '.github' / 'workflows' / 'windows-build.yml').read_text(encoding='utf-8')
         roadmap = (ROOT / 'docs' / 'IMPLEMENTATION_ROADMAP.md').read_text(encoding='utf-8')
