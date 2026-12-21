@@ -4,6 +4,7 @@
 #include <atomic>
 #include "MixRenderer.h"
 #include "SpscAudioBlockQueue.h"
+#include "StereoPacketPump.h"
 
 class AudioEngine final : public juce::AudioIODeviceCallback {
 public:
@@ -41,6 +42,16 @@ public:
     bool tryAcquireNetworkBlock(const float*& samples, int& frames, unsigned long long& sequence) noexcept;
     void releaseNetworkBlock() noexcept;
     unsigned long long droppedNetworkBlocks() const noexcept { return networkQueue_.droppedBlocks(); }
+
+    // Non-real-time sender thread only. Do not use concurrently with the
+    // legacy acquire/release interface; the queue has exactly one consumer.
+    template <typename Sink>
+    DbStudioAudio::PumpReport pumpNetworkBlock(DbStudioNet::AudioPacketStreamEncoder& encoder,
+                                               std::uint64_t firstFrame, std::uint16_t auxMask,
+                                               Sink&& sink) {
+        DbStudioAudio::StereoPacketPump<kMaxBlockSize, 3> pump(encoder);
+        return pump.consume(networkQueue_, firstFrame, auxMask, static_cast<Sink&&>(sink));
+    }
 
 private:
     juce::AudioDeviceManager deviceManager_;
