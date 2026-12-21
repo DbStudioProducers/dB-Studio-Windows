@@ -27,6 +27,7 @@ if(BUILD_TESTING)
   add_executable(dBStudioQueueTests tests/test_spsc_audio_queue.cpp)
   add_executable(dBStudioAuthorizationTests tests/test_session_authorization.cpp)
   add_executable(dBStudioPacketTests tests/test_audio_packet_codec.cpp)
+  add_executable(dBStudioPacketPumpTests tests/test_stereo_packet_pump.cpp)
   target_link_libraries(dBStudioQueueTests PRIVATE Threads::Threads)
 
   add_test(NAME AuxAssignmentRegistry COMMAND dBStudioCoreTests)
@@ -34,6 +35,7 @@ if(BUILD_TESTING)
   add_test(NAME SpscAudioQueue COMMAND dBStudioQueueTests)
   add_test(NAME SessionAuthorization COMMAND dBStudioAuthorizationTests)
   add_test(NAME AudioPacketCodec COMMAND dBStudioPacketTests)
+  add_test(NAME StereoPacketPump COMMAND dBStudioPacketPumpTests)
 endif()
 
 include(FetchContent)
@@ -62,6 +64,7 @@ target_sources(dBStudio PRIVATE
   Source/MixRenderer.h
   Source/SpscAudioBlockQueue.h
   Source/AudioPacketCodec.h
+  Source/StereoPacketPump.h
   Source/MainComponent.cpp
   Source/MainComponent.h
 )
