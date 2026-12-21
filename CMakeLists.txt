@@ -28,6 +28,7 @@ if(BUILD_TESTING)
   add_executable(dBStudioAuthorizationTests tests/test_session_authorization.cpp)
   add_executable(dBStudioPacketTests tests/test_audio_packet_codec.cpp)
   add_executable(dBStudioPacketPumpTests tests/test_stereo_packet_pump.cpp)
+  add_executable(dBStudioPlaybackBufferTests tests/test_stereo_playback_buffer.cpp)
   target_link_libraries(dBStudioQueueTests PRIVATE Threads::Threads)
 
   add_test(NAME AuxAssignmentRegistry COMMAND dBStudioCoreTests)
@@ -36,6 +37,7 @@ if(BUILD_TESTING)
   add_test(NAME SessionAuthorization COMMAND dBStudioAuthorizationTests)
   add_test(NAME AudioPacketCodec COMMAND dBStudioPacketTests)
   add_test(NAME StereoPacketPump COMMAND dBStudioPacketPumpTests)
+  add_test(NAME StereoPlaybackBuffer COMMAND dBStudioPlaybackBufferTests)
 endif()
 
 include(FetchContent)
@@ -65,6 +67,7 @@ target_sources(dBStudio PRIVATE
   Source/SpscAudioBlockQueue.h
   Source/AudioPacketCodec.h
   Source/StereoPacketPump.h
+  Source/StereoPlaybackBuffer.h
   Source/MainComponent.cpp
   Source/MainComponent.h
 )
